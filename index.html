@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas Card</title>
+<meta name="claude:search" content="An animated Christmas card with falling snow, twinkling lights and a glowing tree. Type a name into the box and the greeting updates live. Looks like a night-time winter scene.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--sky1:#0b1a3a;--sky2:#1c3566;--snow:#f4f8ff;--gold:#ffd166;--red:#e63946;--green:#1f7a4d;--ink:#f4f8ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Nunito",system-ui,sans-serif;
+background:linear-gradient(var(--sky1),var(--sky2));overflow-x:hidden;position:relative}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+main{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:28px 20px 160px;text-align:center}
+h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(2.6rem,10vw,4.6rem);margin:12px 0 4px;line-height:1.05;
+color:var(--gold);text-shadow:0 0 24px rgba(255,209,102,.45)}
+#to{display:inline-block;color:#fff;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+p.msg{font-size:1.1rem;line-height:1.6;margin:8px auto 18px;max-width:34ch;color:#dbe6ff}
+.tree{width:min(260px,62vw);margin:0 auto;display:block;overflow:visible}
+.bulb{animation:glow 1.6s infinite alternate ease-in-out}
+.bulb:nth-child(3n){animation-delay:.4s}.bulb:nth-child(3n+1){animation-delay:.9s}
+@keyframes glow{from{opacity:.35}to{opacity:1;filter:drop-shadow(0 0 4px currentColor)}}
+.star{transform-origin:100px 18px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));
+background:rgba(8,16,38,.88);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.15);
+display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+label{font-weight:600}
+input{font:inherit;padding:10px 14px;border-radius:10px;border:2px solid var(--gold);background:#fff;color:#12203f;width:min(260px,60vw)}
+input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:10px;background:var(--red);color:#fff;cursor:pointer}
+button:active{transform:scale(.96)}
+.from{margin-top:14px;font-size:1rem;color:#c3d3f5}
+.ground{position:fixed;left:0;right:0;bottom:0;height:90px;background:var(--snow);border-radius:50% 50% 0 0/40px 40px 0 0;z-index:0;opacity:.95}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="ground"></div>
+<main>
+  <h1>Merry Christmas,<br><span id="to">Friend</span>!</h1>
+  <p class="msg" id="msg">Wishing you warm nights, bright lights and a very happy new year.</p>
+  <svg class="tree" viewBox="0 0 200 250" role="img" aria-label="Decorated Christmas tree">
+    <polygon class="star" points="100,2 107,18 124,18 110,28 115,44 100,34 85,44 90,28 76,18 93,18" fill="#ffd166"/>
+    <rect x="88" y="205" width="24" height="30" fill="#6b3f1d" rx="3"/>
+    <polygon points="100,30 150,100 50,100" fill="#1f7a4d"/>
+    <polygon points="100,65 165,150 35,150" fill="#238a57"/>
+    <polygon points="100,105 180,210 20,210" fill="#1f7a4d"/>
+    <g id="bulbs"></g>
+  </svg>
+  <div class="from" id="from">With love</div>
+</main>
+<form class="panel" onsubmit="return false">
+  <label for="name">Name on the card</label>
+  <input id="name" type="text" maxlength="24" placeholder="Type a name" autocomplete="off">
+  <button type="button" id="shuffle">Change message</button>
+</form>
+<script>
+(function(){
+  var to=document.getElementById('to'),input=document.getElementById('name');
+  function setName(v){
+    v=v.trim()||'Friend';
+    to.textContent=v;
+    to.style.animation='none';void to.offsetWidth;to.style.animation='';
+    document.title='Merry Christmas, '+v+'!';
+    newQuote();
+  }
+  input.addEventListener('input',function(){setName(input.value)});
+
+  var msgs=[
+    ['Wishing you warm nights, bright lights and a very happy new year.','With love'],
+    ['May your day be full of laughter, good food and the people you love.','Warm wishes'],
+    ['Hope this season brings you rest, joy and a little bit of magic.','Cheers'],
+    ['Sending you a sleigh full of smiles. Have a wonderful Christmas!','Ho ho ho'],
+    ['Christmas is not about gifts under the tree, but about who is gathered around it.','Season\u2019s greetings'],
+    ['May the magic of Christmas fill your home with peace and your heart with joy.','Joyfully yours'],
+    ['Snow on the roof, lights on the tree, and all my best wishes for you.','Yours always'],
+    ['Wishing you a Christmas as bright as the star on top of the tree.','Merry and bright'],
+    ['Eat, drink, be merry, and let the new year bring you all you hope for.','Happy holidays']
+  ];
+  var last=-1;
+  function newQuote(){
+    var k;
+    do{k=Math.floor(Math.random()*msgs.length)}while(k===last&&msgs.length>1);
+    last=k;
+    var m=document.getElementById('msg');
+    m.textContent=msgs[k][0];
+    document.getElementById('from').textContent=msgs[k][1];
+    m.style.animation='none';void m.offsetWidth;m.style.animation='pop .5s ease';
+  }
+  document.getElementById('shuffle').addEventListener('click',newQuote);
+  newQuote();
+
+  // tree bulbs
+  var cols=['#e63946','#ffd166','#4cc9f0','#f72585','#ffffff'],pts=[
+    [100,55],[85,85],[115,90],[70,120],[100,125],[132,118],[55,160],[85,165],[118,160],[148,170],[40,195],[75,200],[110,195],[145,200],[165,198]];
+  var g=document.getElementById('bulbs'),ns='http://www.w3.org/2000/svg';
+  pts.forEach(function(p,k){
+    var c=document.createElementNS(ns,'circle');
+    c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.setAttribute('r',4.5);
+    c.setAttribute('fill',cols[k%cols.length]);c.style.color=cols[k%cols.length];
+    c.setAttribute('class','bulb');g.appendChild(c);
+  });
+
+  // stars
+  var st=document.getElementById('stars');
+  for(var s=0;s<40;s++){
+    var e=document.createElement('i');
+    e.style.left=Math.random()*100+'%';e.style.top=Math.random()*55+'%';
+    e.style.animationDelay=(Math.random()*3)+'s';st.appendChild(e);
+  }
+
+  // snow
+  var cv=document.getElementById('snow'),ctx=cv.getContext('2d'),W,H,flakes=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(var f=0;f<110;f++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.8+.8,s:Math.random()*1+.4,d:Math.random()*Math.PI*2});
+  function tick(){
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.9)';
+    flakes.forEach(function(o){
+      o.y+=o.s;o.d+=.01;o.x+=Math.sin(o.d)*.6;
+      if(o.y>H){o.y=-5;o.x=Math.random()*W}
+      ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,6.283);ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
